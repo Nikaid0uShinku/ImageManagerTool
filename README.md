@@ -27,7 +27,7 @@ py -3.14 -m venv .venv
 
 Image Manager Studio 可以读取图片中保存的 ComfyUI 工作流。安装可选的 **ComfyUI Workflow Bridge** 后，点击「在 ComfyUI 中打开工作流」，即可将工作流载入已打开的 ComfyUI 画布。载入后可以检查或修改节点，再手动运行。
 
-1. 在本仓库的 Releases 下载 `ComfyUI-ImageManagerStudio-Bridge.zip`。
+1. 在本仓库的 Releases 下载 `ComfyUI-ImageManagerStudio-Bridge.rar`。
 2. 解压到 ComfyUI 的 `custom_nodes` 目录。
 3. 重启 ComfyUI，并刷新浏览器里的 ComfyUI 页面。
 4. 在 Studio 中选中一张包含 ComfyUI 工作流的图片，点击「在 ComfyUI 中打开工作流」。如果使用不同端口，请在 Studio 设置中填写实际的 ComfyUI 地址。
