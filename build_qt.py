@@ -189,6 +189,10 @@ def bundle_qt(archive: zipfile.ZipFile, seen: set[str]):
 
 
 def create_bundle(payload: Path, ico: Path):
+    licenses = ROOT / "licenses"
+    if not (licenses / "THIRD_PARTY_NOTICES.md").is_file():
+        raise FileNotFoundError("Missing licenses/THIRD_PARTY_NOTICES.md")
+
     seen: set[str] = set()
     with zipfile.ZipFile(payload, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
         # Application code
@@ -196,6 +200,8 @@ def create_bundle(payload: Path, ico: Path):
             add_unique(archive, seen, ROOT / name, name)
         for file in iter_files(ROOT / "qt_ui", {"__pycache__"}):
             add_unique(archive, seen, file, Path("qt_ui") / file.relative_to(ROOT / "qt_ui"))
+        for file in iter_files(licenses, {"__pycache__"}):
+            add_unique(archive, seen, file, Path("licenses") / file.relative_to(licenses))
 
         # Native optional helper DLL for video poster thumbnails
         chrome = locate_frame_chrome()

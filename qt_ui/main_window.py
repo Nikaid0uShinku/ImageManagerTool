@@ -4,11 +4,11 @@ from dataclasses import replace
 from pathlib import Path
 from threading import Event
 
-from PySide6.QtCore import QEvent, QPoint, QSignalBlocker, QTimer, Qt, Signal
+from PySide6.QtCore import QEvent, QPoint, QSignalBlocker, QTimer, Qt, QUrl, Signal
 from PySide6.QtWidgets import (QAbstractSpinBox, QApplication, QButtonGroup, QComboBox, QDialog,
                                QLineEdit, QListWidget, QMainWindow, QMenu,
                                QPlainTextEdit, QProgressBar, QSizePolicy, QStackedWidget,
-                               QTextEdit, QWidget)
+                               QTextBrowser, QTextEdit, QWidget)
 
 from library import Library, Settings, folder_cover_photo, group_folders, normalized, scan, within
 from metadata_index import MetadataIndex
@@ -23,7 +23,7 @@ from .library_view import LibraryView
 from .search_view import SearchView
 from .tagger_studio import TaggerStudio
 from .thumb_loader import Jobs, ThumbnailLoader
-from .widgets import (SearchField, button, error_dialog, field, label, labelled, layout, row,
+from .widgets import (SearchField, button, error_dialog, field, label, labelled, layout, reveal, row,
                       rule, set_role)
 from .xy_studio import XYStudio
 
@@ -56,7 +56,30 @@ class SettingsDialog(QDialog):
         box.addLayout(row(self.models, button("浏览", self.select_models, glyph="folder")))
         for item in (self.comfy, self.mirror, self.models):
             item.setFont(theme.mono())
-        box.addLayout(row(None, button("取消", self.reject), button("保存设置", self.accept, role="primary")))
+        self.license_notice = Path(__file__).resolve().parents[1] / "licenses" / "THIRD_PARTY_NOTICES.md"
+        license_button = button("第三方许可", self.show_third_party_licenses) if self.license_notice.is_file() else None
+        box.addLayout(row(license_button, None, button("取消", self.reject), button("保存设置", self.accept, role="primary")))
+
+    def show_third_party_licenses(self):
+        try:
+            notice = self.license_notice.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as error:
+            error_dialog(self, "无法读取第三方许可", error)
+            return
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("第三方许可")
+        dialog.resize(740, 520)
+        box = layout(dialog, margin=14)
+        reader = QTextBrowser()
+        reader.setOpenExternalLinks(True)
+        reader.document().setBaseUrl(QUrl.fromLocalFile(self.license_notice.parent.as_posix() + "/"))
+        reader.setMarkdown(notice)
+        box.addWidget(reader, 1)
+        box.addLayout(row(button("打开许可文件夹", lambda: reveal(self.license_notice.parent)),
+                          None, button("关闭", dialog.accept)))
+        exec_dialog(dialog)
+        dialog.deleteLater()
 
     def add(self):
         path = choose_directory(self, "添加图库根目录")
